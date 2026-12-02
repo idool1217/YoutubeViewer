@@ -71,8 +71,18 @@ Android 에서 앱 설치 · 공유 받기를 하려면 HTTPS 주소가 필요�
 2. 저장소 **Settings → Pages → Branch: `main` / `(root)`** → Save.
 3. 1~2분 뒤 `https://<내아이디>.github.io/yt-library/` 로 열립니다.
 
+### 짧은 주소 (`idool1217.github.io`)
+
+GitHub Pages 주소는 대소문자를 구분해서 `/youtubeviewer/` 처럼 입력하면 404 가 납니다.
+그래서 공개 저장소 `idool1217/idool1217.github.io` 에 `root-site/` 폴더의 파일을 올려 두었습니다.
+
+- `idool1217.github.io` 만 입력해도 앱으로 이동
+- `/youtubeviewer`, `/YOUTUBEVIEWER` 처럼 대소문자가 틀려도 앱으로 이동
+
+`root-site/` 를 고치면 그 저장소에도 같이 올려야 합니다.
+
 Android 에서:
-1. Chrome 으로 위 주소를 엽니다.
+1. Chrome 으로 **`idool1217.github.io`** 를 엽니다 (자동으로 앱 주소로 이동).
 2. 메뉴(⋮) → **앱 설치** (또는 **홈 화면에 추가**).
 3. 앱에서 **GitHub 동기화 설정** → 토큰 붙여넣기 → 연결.
 4. 이제 YouTube 앱에서 영상 → **공유** → **유튜브 보관함** 을 고르면 저장되고 분류 선택 창이 뜹니다.
