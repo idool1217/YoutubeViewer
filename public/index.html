@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f0f10">
+  <title>유튜브 보관함</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <div id="backdrop" class="backdrop"></div>
+  <aside id="sidebar" class="sidebar">
+    <div class="brand"><img src="icon.svg" alt="">유튜브 보관함</div>
+    <button class="sync-btn" type="button"></button>
+    <nav id="nav-fixed" class="nav"></nav>
+    <div class="section-head">
+      <span>분류</span>
+      <button id="btn-add-cat" class="icon-btn" type="button" title="분류 추가" aria-label="분류 추가">+</button>
+    </div>
+    <ul id="cat-list" class="nav"></ul>
+    <div class="sidebar-foot">
+      <button id="btn-export" class="ghost" type="button">내보내기</button>
+      <button id="btn-import" class="ghost" type="button">가져오기</button>
+      <button id="btn-sync-settings" class="ghost" type="button">GitHub 동기화 설정</button>
+      <input type="file" id="file-import" accept="application/json,.json" hidden>
+    </div>
+  </aside>
+
+  <main id="main">
+    <header class="mobile-head">
+      <button id="btn-menu" class="icon-btn" type="button" aria-label="메뉴">☰</button>
+      <span class="mobile-title">유튜브 보관함</span>
+      <button class="sync-btn compact" type="button"></button>
+    </header>
+
+    <form id="add-form" class="add-bar" autocomplete="off">
+      <input id="add-url" inputmode="url" placeholder="유튜브 주소 붙여넣기 (영상 · Shorts · 재생목록 · 채널)" required>
+      <select id="add-cat" title="저장할 분류"></select>
+      <button type="submit" class="primary">저장</button>
+    </form>
+
+    <section id="player-wrap" class="player-wrap" hidden>
+      <div id="player-box" class="player-box"><div id="player"></div></div>
+      <div class="now">
+        <div class="now-text">
+          <h2 id="now-title"></h2>
+          <div id="now-meta" class="muted"></div>
+          <div id="now-memo" class="now-memo"></div>
+        </div>
+        <div class="now-actions">
+          <button id="now-edit" class="ghost" type="button">편집</button>
+          <a id="now-open" class="ghost btn" target="_blank" rel="noopener">YouTube에서 열기</a>
+          <button id="now-close" class="ghost" type="button">닫기</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="list-head">
+      <h1 id="view-title"></h1>
+      <span id="view-count" class="muted"></span>
+      <div class="spacer"></div>
+      <input id="search" type="search" placeholder="제목 · 채널 · 메모 검색">
+      <select id="sort" title="정렬">
+        <option value="added">최근 저장순</option>
+        <option value="played">최근 재생순</option>
+        <option value="title">제목순</option>
+      </select>
+    </div>
+    <ul id="video-list" class="grid"></ul>
+    <p id="empty" class="empty" hidden></p>
+  </main>
+</div>
+
+<dialog id="edit-dialog">
+  <form method="dialog">
+    <h3>항목 편집</h3>
+    <label>제목<input id="edit-title"></label>
+    <label>분류<select id="edit-cat"></select></label>
+    <label>시작 시간 <small class="muted">(예: 1:23 · 비우면 처음부터)</small><input id="edit-start" placeholder="0:00" inputmode="numeric"></label>
+    <label>메모<textarea id="edit-memo" rows="4" placeholder="왜 저장했는지, 다시 볼 부분 등"></textarea></label>
+    <div class="dialog-actions">
+      <button type="submit" value="ok" class="primary">저장</button>
+      <button type="button" class="ghost" data-close>취소</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="name-dialog">
+  <form method="dialog">
+    <h3 id="name-title"></h3>
+    <input id="name-input" required maxlength="40">
+    <div class="dialog-actions">
+      <button type="submit" value="ok" class="primary">확인</button>
+      <button type="button" class="ghost" data-close>취소</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="gh-dialog">
+  <form id="gh-form" autocomplete="off">
+    <h3>GitHub 동기화 설정</h3>
+    <p class="dialog-help">데이터는 아래 <b>비공개 저장소</b>의 파일 하나에 저장되고, 모든 기기가 이 파일을 함께 씁니다. 준비 방법은 README.md 를 보세요.</p>
+    <label>GitHub 사용자명<input id="gh-owner" autocapitalize="off" spellcheck="false" placeholder="예: myname"></label>
+    <label>데이터 저장소 이름<input id="gh-repo" autocapitalize="off" spellcheck="false" placeholder="예: yt-library-data"></label>
+    <label>파일 경로<input id="gh-path" autocapitalize="off" spellcheck="false" placeholder="youtube-library.json"></label>
+    <label>개인 접근 토큰 <small class="muted">(이 기기에만 저장됩니다)</small>
+      <input id="gh-token" type="password" autocapitalize="off" spellcheck="false" autocomplete="off" placeholder="github_pat_..."></label>
+    <p id="gh-msg" class="dialog-msg" role="status"></p>
+    <div class="dialog-actions">
+      <button type="submit" class="primary">연결</button>
+      <button type="button" class="ghost" data-close>취소</button>
+      <button type="button" id="gh-disconnect" class="ghost danger">연결 해제</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" class="toast" role="status"></div>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
